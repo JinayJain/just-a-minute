@@ -66,10 +66,20 @@
       margin-bottom: 1.25rem;
     }
 
-    .page {
-      opacity: 0;
-      transition: 0.7s;
-      z-index: 0;
+    /* Only the active page takes up space, so the ad can't be loaded, scrolled to
+       or tapped while another page is showing. */
+    .page:not(.active) {
+      display: none;
+    }
+
+    .page.active {
+      animation: fade-in 0.7s;
+    }
+
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+      }
     }
 
     .ripple {
@@ -95,7 +105,7 @@
 </head>
 
 <body class="font-sen min-h-screen m-0 bg-bg">
-  <div id="intro-page" class="page absolute w-full min-h-screen flex flex-col items-center justify-center">
+  <div id="intro-page" class="page active absolute w-full min-h-screen flex flex-col items-center justify-center">
     <div class="text-center p-5 max-w-lg space-y-4">
       <h1 class="text-dark font-normal text-5xl">Just a Minute!</h1>
       <p class="text-primary text-xl">How well can you estimate a minute?</p>
@@ -106,25 +116,24 @@
     </div>
   </div>
 
-  <div id="waiting-page"
-    class="page absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-screen flex flex-col items-center justify-center">
-    <div class="text-center p-5 max-w-lg md:max-w-xl w-full space-y-4 flex flex-col items-center justify-center">
-      <p id="anxiety-inducing-sentence" class="text-primary text-xl"></p>
+  <div id="waiting-page" class="page absolute w-full min-h-screen flex flex-col items-center">
+    <!-- Sized from the screen, not the ad, so the button stays put when the ad loads -->
+    <div class="text-center p-5 max-w-lg w-full min-h-[50vh] space-y-4 flex flex-col items-center justify-center">
+      <p id="anxiety-inducing-sentence"
+        class="text-primary text-xl min-h-[3.5rem] flex items-end justify-center"></p>
       <p class="text-primary text-xl">
         Press <button class="bg-dark p-1 rounded text-bg trigger hidden md:inline">Space</button> to end the minute
       </p>
       <button
         class="ripple trigger-button trigger mt-6 bg-primary text-white py-3 px-6 rounded shadow-md uppercase md:hidden">Finish</button>
-
-      <div class="my-4 w-full">
-        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1377718461698269"
-          data-ad-slot="4281563421" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-        <script>
-            (adsbygoogle = window.adsbygoogle || []).push({});
-        </script>
-      </div>
     </div>
 
+    <!-- AdSense recommends at least 150px between a game and an ad.
+         The ad is requested in app.js when this page is first shown. -->
+    <div class="mt-[150px] mb-4 px-5 w-full max-w-xl">
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1377718461698269"
+        data-ad-slot="4281563421" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+    </div>
   </div>
 
   <div id="end-page" class="page absolute w-full min-h-screen flex flex-col items-center justify-center">
