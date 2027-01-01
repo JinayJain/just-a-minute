@@ -58,27 +58,29 @@ const db = getDatabase(app);
 let pageNumber = 0;
 let pageNames = ["intro-page", "waiting-page", "end-page"];
 let pages = pageNames.map((name) => document.getElementById(name));
-pages[pageNumber].style.opacity = 1;
-pages[pageNumber].style.zIndex = 1;
+
+function showPage(pageNumber) {
+  pages.forEach((p, i) => p.classList.toggle("active", i === pageNumber));
+  window.scrollTo(0, 0);
+}
+
+let adRequested = false;
+function requestAd() {
+  if (adRequested) return;
+  adRequested = true;
+  (window.adsbygoogle = window.adsbygoogle || []).push({});
+}
 
 function transition() {
   pageNumber = (pageNumber + 1) % pages.length;
+  showPage(pageNumber);
 
   if (pageNames[pageNumber] === "waiting-page") {
     startTimer();
+    requestAd();
   } else if (pageNames[pageNumber] === "end-page") {
     stopTimer();
   }
-
-  pages.forEach((p, i) => {
-    if (i === pageNumber) {
-      p.style.opacity = 1;
-      p.style.zIndex = 1;
-    } else {
-      p.style.opacity = 0;
-      p.style.zIndex = 0;
-    }
-  });
 }
 
 let timerStart = new Date();
@@ -256,6 +258,8 @@ function updateChart(myTime) {
 
 function handleKeypress(ev) {
   if (ev.key === " ") {
+    // stop the space bar from also scrolling the page or pressing a focused button
+    ev.preventDefault();
     // transition to next page
     transition();
   }
